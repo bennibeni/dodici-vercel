@@ -1,11 +1,12 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { tonalities, type Tonality } from './musicData';
-import { computeMelodicPitches } from './music';
+import { computeMelodicPitches, computeUpDownPitches } from './music';
 import { playMidiNotes, preloadPiano } from './piano';
 
 export type Part = 'scale' | 'arpeggio' | 'harmony';
 export type Hand = 'RH' | 'LH';
+export type Octaves = 1 | 2;
 
 interface AppState {
   key: number;
@@ -13,6 +14,7 @@ interface AppState {
   part: Part;
   hand: Hand;
   dir: 'up' | 'down';
+  octaves: Octaves;
   step: number;
   setStep: (s: number) => void;
   safeStep: number;
@@ -35,6 +37,7 @@ interface AppState {
   selectPart: (p: Part) => void;
   selectHand: (h: Hand) => void;
   selectDir: (d: 'up' | 'down') => void;
+  selectOctaves: (o: Octaves) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -44,6 +47,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [part, setPart] = useState<Part>('scale');
   const [hand, setHand] = useState<Hand>('RH');
   const [dir, setDir] = useState<'up' | 'down'>('up');
+  const [octaves, setOctaves] = useState<Octaves>(2);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -54,15 +58,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const notes = t.harmony.map((c) => c.symbol);
       return { notes, fingers: [] as number[], pitches: [] as number[], displayNotes: notes, displayFingers: [] as number[] };
     }
-    const notesRaw = part === 'scale' ? t.scale : t.arpeggio;
-    const fingersRaw =
+    const notesFull = part === 'scale' ? t.scale : t.arpeggio;
+    const fingersFull =
       part === 'scale' ? (hand === 'RH' ? t.scaleRH : t.scaleLH) : hand === 'RH' ? t.arpeggioRH : t.arpeggioLH;
+
+    if (part === 'arpeggio' && octaves === 1) {
+      // Un'ottava sola: salita e discesa come un'unica sequenza continua
+      // di 7 note (fondamentale-3ª-5ª-ottava-5ª-3ª-fondamentale), non due
+      // modalità separate selezionabili con 'dir' — perché la discesa non
+      // è garantito che sia lo specchio esatto della salita (per Sib, ad
+      // es., i reel originali mostrano dita diverse in discesa).
+      // Per ora, in assenza di dati di discesa verificati per le altre 11
+      // tonalità, le dita di discesa restano lo specchio di quelle di
+      // salita: se in futuro emerge una diteggiatura di discesa diversa e
+      // confermata per una tonalità specifica, va aggiunta qui come
+      // eccezione dedicata invece che dedotta per riflesso.
+      const oneOctaveLen = 4;
+      const upNotes = notesFull.slice(0, oneOctaveLen);
+      const upFingers = fingersFull.slice(0, oneOctaveLen);
+      const downNotes = [...upNotes].reverse().slice(1);
+      const downFingers = [...upFingers].reverse().slice(1);
+      const notesRaw = [...upNotes, ...downNotes];
+      const fingersRaw = [...upFingers, ...downFingers];
+      const pitches = computeUpDownPitches(notesRaw, oneOctaveLen - 1);
+      return { notes: notesRaw, fingers: fingersRaw, pitches, displayNotes: notesRaw, displayFingers: fingersRaw };
+    }
+
     const ascending = dir === 'up';
-    const notes = ascending ? notesRaw : [...notesRaw].reverse();
-    const fingers = ascending ? fingersRaw : [...fingersRaw].reverse();
+    const notes = ascending ? notesFull : [...notesFull].reverse();
+    const fingers = ascending ? fingersFull : [...fingersFull].reverse();
     const pitches = computeMelodicPitches(notes, ascending);
-    return { notes, fingers, pitches, displayNotes: notesRaw, displayFingers: fingersRaw };
-  }, [t, part, hand, dir]);
+    return { notes, fingers, pitches, displayNotes: notesFull, displayFingers: fingersFull };
+  }, [t, part, hand, dir, octaves]);
 
   const safeStep = Math.min(step, (part === 'harmony' ? t.harmony.length : lesson.notes.length) - 1);
   const active = part === 'harmony' ? t.harmony[safeStep].notes : [lesson.notes[safeStep]];
@@ -93,17 +120,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!playing) return;
-    if (part === 'harmony') {
-      const chordMidis = computeMelodicPitches(t.harmony[step].notes, true);
-      playMidiNotes(chordMidis, { durationMs: 1800, velocity: 0.8 });
-    } else {
-      playMidiNotes([lesson.pitches[step]], { durationMs: 1200, velocity: 0.9 });
-    }
-    const timer = setTimeout(
-      () => (step === lesson.notes.length - 1 ? setPlaying(false) : setStep((x) => x + 1)),
-      920 / speed,
-    );
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    (async () => {
+      // Aspetta che la nota/accordo corrente sia stato davvero schedulato
+      // prima di far partire il conto alla rovescia per il prossimo passo:
+      // se si armasse subito, sulla primissima nota della sessione lo
+      // sblocco dell'AudioContext + il decode del campione possono durare
+      // più del gap tra due note, facendo partire la nota successiva prima
+      // che la precedente abbia iniziato a suonare.
+      if (part === 'harmony') {
+        const chordMidis = computeMelodicPitches(t.harmony[step].notes, true);
+        await playMidiNotes(chordMidis, { durationMs: 1800, velocity: 0.8 });
+      } else {
+        await playMidiNotes([lesson.pitches[step]], { durationMs: 1200, velocity: 0.9 });
+      }
+      if (cancelled) return;
+      timer = setTimeout(
+        () => (step === lesson.notes.length - 1 ? setPlaying(false) : setStep((x) => x + 1)),
+        920 / speed,
+      );
+    })();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [playing, step, speed, part, t, lesson]);
 
   const selectKey = useCallback((i: number) => {
@@ -126,6 +167,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStep(0);
     setPlaying(false);
   }, []);
+  const selectOctaves = useCallback((o: Octaves) => {
+    setOctaves(o);
+    setStep(0);
+    setPlaying(false);
+  }, []);
 
   const value: AppState = {
     key,
@@ -133,6 +179,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     part,
     hand,
     dir,
+    octaves,
     step,
     setStep,
     safeStep,
@@ -149,6 +196,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     selectPart,
     selectHand,
     selectDir,
+    selectOctaves,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

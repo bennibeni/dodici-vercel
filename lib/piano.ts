@@ -39,9 +39,14 @@ function primeAudioPipeline() {
 
 /**
  * Plays one or more MIDI notes at once (a single melody note, or every note
- * of a chord in sync via a shared `startAt`). Fire-and-forget from the
- * caller's point of view — errors are swallowed so a missing/failed sample
- * never breaks the UI interaction that triggered it.
+ * of a chord in sync via a shared `startAt`). Returns a promise that
+ * resolves once the note(s) have actually been scheduled — callers that
+ * just want fire-and-forget behaviour can ignore it, but sequencing logic
+ * (e.g. "wait for this note before timing the next one") should await it,
+ * or two notes can end up overlapping if the first one's unlock/decode
+ * round trip takes longer than the gap between them. Errors are swallowed
+ * so a missing/failed sample never breaks the UI interaction that
+ * triggered it.
  */
 export function playMidiNotes(
   midis: number[],
@@ -49,7 +54,7 @@ export function playMidiNotes(
 ) {
   const { durationMs = 1200, velocity = 0.9 } = opts;
   const eng = getEngine();
-  void (async () => {
+  return (async () => {
     try {
       await eng.unlock();
       if (!pipelineWarmed) {

@@ -86,3 +86,28 @@ export function computeMelodicPitches(notes: string[], ascending: boolean): numb
   }
   return pitches;
 }
+
+/**
+ * Like computeMelodicPitches, but for a sequence that ascends through
+ * `turnIndex` (inclusive) and then descends for the remaining notes —
+ * e.g. a one-octave arpeggio played up and back down in a single pass,
+ * where the note at `turnIndex` is the top of the phrase and is not
+ * repeated.
+ */
+export function computeUpDownPitches(notes: string[], turnIndex: number): number[] {
+  if (notes.length === 0) return [];
+  const base = 60;
+  const pitches = [base + semitoneOf(notes[0])];
+  for (let i = 1; i < notes.length; i++) {
+    const ascending = i <= turnIndex;
+    const prevOctave = Math.floor((pitches[i - 1] - base) / 12);
+    let candidate = base + prevOctave * 12 + semitoneOf(notes[i]);
+    if (ascending) {
+      while (candidate <= pitches[i - 1]) candidate += 12;
+    } else {
+      while (candidate >= pitches[i - 1]) candidate -= 12;
+    }
+    pitches.push(candidate);
+  }
+  return pitches;
+}

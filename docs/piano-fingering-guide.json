@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "title": "Guida alla Diteggiatura - Scale, Arpeggi, Cromatiche",
+    "fingerLegend": { "1": "pollice", "2": "indice", "3": "medio", "4": "anulare", "5": "mignolo" },
+    "notation": "Le sequenze di diteggiatura sono array di numeri 1-5, un valore per nota, in ordine ascendente su un'ottava. Dove esiste un'opzione tra parentesi nell'originale, è riportata nel campo 'optional'."
+  },
+
+  "majorScales": {
+    "whiteKeyRule": {
+      "description": "Regola generale per tutte le scale maggiori che iniziano su tasto bianco (eccetto Fa e Si, vedi 'exceptions').",
+      "rhAscending": [1, 2, 3, 1, 2, 3, 4, 5],
+      "lhDescending": [1, 2, 3, 1, 2, 3, 4, 5],
+      "notes": [
+        "Per scale di più ottave, usare il pollice (1) della MD sulla nota dell'ottava.",
+        "Il 5° dito si usa solo per terminare una scala alla MD, o per iniziarla alla MS."
+      ],
+      "exceptions": {
+        "F": { "hand": "RH", "direction": "ascending", "fingering": [1, 2, 3, 4, 1, 2, 3, 4] },
+        "B": { "hand": "LH", "direction": "descending", "fingering": [1, 2, 3, 4, 1, 2, 3, 4] }
+      }
+    },
+
+    "blackKeyScales": {
+      "description": "Scale maggiori che iniziano su tasto nero. Ogni voce ha diteggiatura MD e MS, entrambe ascendenti su un'ottava, con eventuali diteggiature iniziali/finali alternative.",
+      "scales": {
+        "Db/C#": {
+          "rh": { "fingering": [2, 3, 1, 2, 3, 4, 1, 2], "startNote": "begin_2" },
+          "lh": { "fingering": [3, 2, 1, 4, 3, 2, 1, 2], "endNote": "may_end_3" }
+        },
+        "Eb": {
+          "rh": { "fingering": [2, 1, 2, 3, 4, 1, 2, 3], "startNote": "may_begin_3" },
+          "lh": { "fingering": [3, 2, 1, 4, 3, 2, 1, 2], "endNote": "may_end_3", "note": "Unica scala su tasto nero in cui la MS discendente coincide con la MD ascendente." }
+        },
+        "F#/Gb": {
+          "rh": { "fingering": [2, 3, 4, 1, 2, 3, 1, 2], "startNote": "begin_2" },
+          "lh": { "fingering": [4, 3, 2, 1, 3, 2, 1, 2], "startNote": "begin_4", "endNote": "may_end_4", "note": "Unica scala su tasto nero la cui MS inizia con 4 anziché 3." }
+        },
+        "Ab": {
+          "rh": { "fingering": [2, 3, 1, 2, 3, 1, 2, 3], "startNote": "may_begin_3" },
+          "lh": { "fingering": [3, 2, 1, 4, 3, 2, 1, 2], "endNote": "may_end_3" }
+        },
+        "Bb": {
+          "rh": { "fingering": [2, 1, 2, 3, 1, 2, 3, 4], "startNote": "may_begin_4" },
+          "lh": { "fingering": [3, 2, 1, 4, 3, 2, 1, 2], "endNote": "may_end_3" }
+        }
+      }
+    },
+
+    "fourthFingerReference": {
+      "description": "Il 4° dito si usa una sola volta per ottava; conoscerne la posizione permette di dedurre le altre dita.",
+      "groupA": {
+        "keys": ["C", "G", "D", "A", "E", "F (LH only)"],
+        "rh": { "degree": 7 },
+        "lh": { "degree": 2 }
+      },
+      "groupB": {
+        "keys": ["F (RH only)", "Bb", "Eb", "Ab"],
+        "rh": {
+          "note": "Bb",
+          "firstOctaveExceptions": {
+            "Bb": "puo usare 2 (o 4) sulla prima nota Bb, poi 4",
+            "Ab": "puo usare 3 (o 4) sulla prima nota Bb, poi 4"
+          }
+        },
+        "lh": {
+          "degree": 4,
+          "exceptions": [
+            "Scale di Fa: vedi Gruppo A",
+            "Minori armoniche di Bb ed Eb: 4° dito su Gb"
+          ]
+        }
+      },
+      "groupC": {
+        "keys": ["B/Cb", "F#/Gb", "C#/Db"],
+        "rh": {
+          "note": "A#/Bb",
+          "firstOctaveExceptions": {
+            "C#_minor": "puo usare 3 (o 4) sulla prima nota D#, poi 4",
+            "F#_minor": "puo usare 3 (o 4) sulla prima nota G#, poi 4",
+            "G#_minor": "puo usare 3 (o 4) sulla prima nota A#, poi 4"
+          }
+        },
+        "lh": {
+          "note": "F# (Gb)",
+          "firstOctaveExceptions": {
+            "B_major": "usa anche 4 sulla prima nota B, poi 1"
+          }
+        }
+      }
+    }
+  },
+
+  "harmonicMinorScales": {
+    "generalRule": "Con poche eccezioni, la scala maggiore e la relativa minore armonica parallela hanno la stessa diteggiatura.",
+    "exceptions": {
+      "F#_minor": { "hand": "RH", "fingering": [2, 3, 1, 2, 3, 1, 2, 3], "optionalStart": [3, 4] },
+      "C#_minor": { "hand": "RH", "fingering": [2, 3, 1, 2, 3, 1, 2, 3], "optionalStart": [3, 4] },
+      "A#_minor": { "hand": "LH", "fingering": [2, 1, 3, 2, 1, 4, 3, 2] },
+      "Eb_minor": { "hand": "LH", "fingering": [2, 1, 4, 3, 2, 1, 3, 2] }
+    }
+  },
+
+  "arpeggios": {
+    "generalRule": {
+      "description": "Scelta tra 3° e 4° dito basata sulla distanza tra le due note più basse alla MS e le due più alte alla MD.",
+      "handFingeringOptions": {
+        "lh": [[5, 4, 2, 1], [5, 3, 2, 1]],
+        "rh": [[1, 2, 3, 5], [1, 2, 4, 5]]
+      },
+      "rule": [
+        { "interval": "4th (5 semitoni)", "useFinger": 3, "lh": "5-3", "rh": "3-5" },
+        { "interval": "3rd (3 o 4 semitoni)", "useFinger": 4, "lh": "5-4", "rh": "4-5" }
+      ]
+    },
+    "majorRootPosition": {
+      "rh": {
+        "default": { "fingering": [1, 2, 3, 1], "endsWith": 5 },
+        "exceptions": {
+          "Bb": [2, 1, 2, 4], "Eb": [2, 1, 2, 4], "Ab": [2, 1, 2, 4], "C#/Db": [2, 1, 2, 4],
+          "note": "Il primo dito puo essere 2 o 4 (opzionale)."
+        }
+      },
+      "lh": {
+        "groups": {
+          "C_G_F": { "keys": ["C", "G", "F"], "fingering": [5, 4, 2, 1] },
+          "D_A_E_BCb_FGb": { "keys": ["D", "A", "E", "B/Cb", "F#/Gb"], "fingering": [5, 3, 2, 1] },
+          "Eb_Ab_CsDb": { "keys": ["Eb", "Ab", "C#/Db"], "fingering": [2, 1, 4, 3] },
+          "Bb": { "keys": ["Bb"], "fingering": [3, 2, 1, 3] }
+        }
+      }
+    },
+    "minorRootPosition": {
+      "rh": {
+        "default": { "fingering": [1, 2, 3, 1], "endsWith": 5 },
+        "exceptions": {
+          "F#_Cs_GsAb": { "keys": ["F#", "C#", "G#/Ab"], "fingering": [2, 1, 2, 4] },
+          "AsBb": { "keys": ["A#/Bb"], "fingering": [2, 3, 1, 2] }
+        }
+      },
+      "lh": {
+        "default": { "fingering": [5, 4, 2, 1] },
+        "exceptions": {
+          "F#_Cs_GsAb": { "keys": ["F#", "C#", "G#/Ab"], "fingering": [2, 1, 4, 2] },
+          "AsBb": { "keys": ["A#/Bb"], "fingering": [3, 2, 1, 3] }
+        }
+      }
+    },
+    "notes": [
+      "La diteggiatura MS 5-4-2-1 e la piu diffusa; alcuni pianisti preferiscono 5-3-2-1 a seconda dell'ampiezza della mano.",
+      "La diteggiatura tra parentesi nell'originale e opzionale, usata proseguendo per 2 o piu ottave."
+    ]
+  },
+
+  "chromaticScale": {
+    "variant1": {
+      "description": "Diteggiatura piu diffusa.",
+      "rh": { "default": 1, "exceptions": { "C": 2, "F": 2 }, "alternativeStart": { "C": 1 } },
+      "lh": { "default": 1, "exceptions": { "B": 2, "E": 2 }, "alternativeStart": { "C": 4 } },
+      "bothHands": { "blackKeys": 3 }
+    },
+    "variant2": {
+      "description": "Come variant1, tranne per la sequenza ascendente su alcune note.",
+      "rh": { "sequenceAscending": { "notes": ["G", "G#", "A", "A#"], "fingering": [1, 2, 3, 4] } },
+      "lh": { "sequenceAscending": { "notes": ["F#", "G", "G#", "A"], "fingering": [4, 3, 2, 1] } }
+    }
+  }
+}

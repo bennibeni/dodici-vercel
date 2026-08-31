@@ -12,6 +12,8 @@ export default function Lezione() {
     selectHand,
     dir,
     selectDir,
+    octaves,
+    selectOctaves,
     speed,
     setSpeed,
     lesson,
@@ -56,14 +58,26 @@ export default function Lezione() {
                 Mano destra
               </button>
             </div>
-            <div className="seg">
-              <button className={dir === 'up' ? 'active' : ''} onClick={() => selectDir('up')}>
-                ↑ Salita
-              </button>
-              <button className={dir === 'down' ? 'active' : ''} onClick={() => selectDir('down')}>
-                ↓ Discesa
-              </button>
-            </div>
+            {!(part === 'arpeggio' && octaves === 1) && (
+              <div className="seg">
+                <button className={dir === 'up' ? 'active' : ''} onClick={() => selectDir('up')}>
+                  ↑ Salita
+                </button>
+                <button className={dir === 'down' ? 'active' : ''} onClick={() => selectDir('down')}>
+                  ↓ Discesa
+                </button>
+              </div>
+            )}
+            {part === 'arpeggio' && (
+              <div className="seg">
+                <button className={octaves === 1 ? 'active' : ''} onClick={() => selectOctaves(1)}>
+                  1 ottava
+                </button>
+                <button className={octaves === 2 ? 'active' : ''} onClick={() => selectOctaves(2)}>
+                  2 ottave
+                </button>
+              </div>
+            )}
           </>
         )}
         <label>
@@ -123,7 +137,8 @@ export default function Lezione() {
           </div>
           <div className="sequence">
             {lesson.displayNotes.map((n, di) => {
-              const si = dir === 'up' ? di : lesson.displayNotes.length - 1 - di;
+              const isUpDownArpeggio = part === 'arpeggio' && octaves === 1;
+              const si = isUpDownArpeggio || dir === 'up' ? di : lesson.displayNotes.length - 1 - di;
               return (
                 <button className={si === safeStep ? 'active' : ''} onClick={() => choose(si)} key={n + di}>
                   <small>{di + 1}</small>

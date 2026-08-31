@@ -1,0 +1,138 @@
+# Guida alla Diteggiatura (Scale Maggiori e Minori Armoniche)
+
+*Testo ripulito da una scansione OCR. Le correzioni ai simboli ♯/♭ e ai numeri di diteggiatura sono state verificate contro le diteggiature standard pubblicate; i pochi punti dove l'OCR era troppo danneggiato per una ricostruzione affidabile sono segnalati tra `[ ]`.*
+
+Sebbene sia probabilmente più facile interiorizzare le diteggiature di scale e arpeggi con la ripetizione piuttosto che memorizzando un elenco di regole, quanto segue può comunque essere utile. La diteggiatura è una questione molto personale: l'ampiezza della mano, l'estensione tra le dita e le proprie preferenze determinano la diteggiatura più comoda per ogni passaggio. Ciò detto, la diteggiatura seguente è generalmente considerata la più comoda per la maggior parte dei pianisti.
+
+Numerazione delle dita: 1 = pollice, 2 = indice, 3 = medio, 4 = anulare, 5 = mignolo.
+La diteggiatura tra parentesi ( ) è opzionale e va usata quando si prosegue verso l'alto o verso il basso per due o più ottave.
+
+---
+
+## 1. Diteggiatura per tutte le scale maggiori
+
+### A. Scale che iniziano su tasti bianchi
+
+Con due eccezioni, la diteggiatura della MD ascendente e della MS discendente per tutte le scale maggiori che iniziano su un tasto bianco è:
+
+**1 2 3 – 1 2 3 4 5**
+
+Quando si suona la scala per più di un'ottava, usare il pollice (1) della MD sulla nota dell'ottava. Il 5° dito si usa solo per terminare una scala alla MD, o per iniziarla alla MS.
+
+Le due eccezioni sono:
+- **Fa maggiore, MD:** 1 2 3 4 – 1 2 3 4 (ascendente)
+- **Si maggiore, MS:** 1 2 3 4 – 1 2 3 4 (discendente)
+
+### B. Scale che iniziano su tasti neri — Mano Destra (MD)
+
+Il dito iniziale della MD per tutte le scale maggiori che iniziano su un tasto nero è il **2**. Si può anche iniziare con il dito che conclude la scala; questo diventa il dito d'inizio dell'ottava successiva quando si suona per due o più ottave — 2 e 3 sul gruppo di 2 tasti neri, 2, 3 e 4 sul gruppo di 3 tasti neri.
+
+| Scala | Diteggiatura MD | Nota |
+|---|---|---|
+| Reb/Do♯ | 2 3 1 2 – 3 4 1 2 | Inizia con 2 |
+| Mib | 2 1 2 3 – 4 1 2 3 | Può iniziare con 3 |
+| Fa♯/Solb | 2 3 4 1 – 2 3 1 2 | Inizia con 2 |
+| Lab | 2 3 1 2 – 3 1 2 3 | Può iniziare con 3 |
+| Sib | 2 1 2 3 – 1 2 3 4 | Può iniziare con 4 |
+
+### C. Scale che iniziano su tasti neri — Mano Sinistra (MS)
+
+Con un'eccezione, il dito iniziale della MS per tutte le scale maggiori che iniziano su un tasto nero è il **3** — l'eccezione è **Fa♯/Solb**, che inizia con il **4**. Il dito finale è generalmente il 2, ma si può anche terminare con il dito che ha iniziato la scala; questo diventa il dito d'inizio dell'ottava successiva quando si suona per due o più ottave.
+
+| Scala | Diteggiatura MS (ascendente) | Nota |
+|---|---|---|
+| Reb/Do♯ | 3 2 1 4 – 3 2 1 2 | Può terminare con 3 |
+| Mib | 3 2 1 4 – 3 2 1 2 | Può terminare con 3 * |
+| Fa♯/Solb | 4 3 2 1 – 3 2 1 2 | Eccezione: inizia con 4; può terminare con 4 |
+| Lab | 3 2 1 4 – 3 2 1 2 | Può terminare con 3 |
+| Sib | 3 2 1 4 – 3 2 1 2 | Può terminare con 3 |
+
+\* Solo la MS discendente della scala di Mib maggiore ha la stessa diteggiatura della MD ascendente — in tutte le altre scale che iniziano su un tasto nero, le diteggiature delle due mani sono diverse.
+
+---
+
+## 2. Scale minori armoniche
+
+Con poche eccezioni, la scala maggiore e la sua relativa minore armonica parallela hanno la stessa diteggiatura (Do maggiore ↔ Do minore armonica, Sol maggiore ↔ Sol minore armonica, ecc.).
+
+Le diteggiature in cui la minore armonica differisce dalla sua maggiore parallela sono:
+
+- **MD in Fa♯ e Do♯ minore:** 2 3 1 2 – 3 1 2 3 (può iniziare anche con 3 o 4)
+- **MS in La♯ minore:** 2 1 3 2 – 1 4 3 2
+- **MS in Mib minore:** 2 1 4 3 – 2 1 3 2
+
+---
+
+## 3. Il 4° dito come punto di riferimento
+
+Il 4° dito si usa di norma una sola volta per ottava, ed è importante perché conoscendo la sua posizione si possono dedurre le posizioni delle altre dita. Per questo motivo, per ogni scala maggiore e la sua relativa minore armonica parallela viene indicato il grado della scala su cui cade il 4° dito di ciascuna mano. Le eccezioni sono segnalate di volta in volta.
+
+Guida alla posizione del 4° dito in tutte le scale maggiori e nelle relative minori armoniche parallele:
+
+**Gruppo A** — Do maggiore e tutte le scale maggiori fino a 4 diesis: Do, Sol, Re, La, Mi (e Fa, solo MS)
+- MD: 4° dito sul 7° grado
+- MS: 4° dito sul 2° grado (Fa incluso)
+
+**Gruppo B** — Tutte le scale maggiori fino a 4 bemolli: Fa (solo MD), Sib, Mib, Lab
+- MD: 4° dito su Sib. Nella 1ª ottava, tuttavia: Sib maggiore può usare 2 (o 4) sul primo Sib, poi 4; Lab maggiore può usare 3 (o 4) sul primo Sib, poi 4.
+- MS: 4° dito sul 4° grado, eccetto le scale di Fa (vedi Gruppo A) e le minori armoniche di Sib e Mib, dove il 4° dito cade su Solb.
+
+**Gruppo C** — Tutte le scale maggiori con 5 tasti neri: Si/Do♭, Fa♯/Solb, Do♯/Reb
+- MD: 4° dito su La♯/Sib. Nella 1ª ottava, tuttavia: Do♯ minore usa 3 (o 4) sul primo Re♯, poi 4; Fa♯ minore usa 3 (o 4) sul primo Sol♯, poi 4; Sol♯ minore usa 3 (o 4) sul primo La♯, poi 4.
+- MS: 4° dito su Fa♯ (Solb). Nella 1ª ottava, tuttavia, Si maggiore usa anche 4 sul primo Si, poi 1.
+
+---
+
+## 4. Arpeggi
+
+Le difficoltà nel diteggiare arpeggi di triadi (maggiori, minori e tutti i rivolti) sono minime rispetto a quelle delle scale. Il problema principale è l'uso corretto del 3° e 4° dito quando l'arpeggio contiene solo tasti bianchi. Ci sono due diteggiature possibili tra cui scegliere:
+
+- MS: 5 – 4 – 2 – 1 oppure 5 – 3 – 2 – 1
+- MD: 1 – 2 – 3 – 5 oppure 1 – 2 – 4 – 5
+
+Regola generale:
+- quando la distanza tra le 2 note più basse alla MS e le 2 note più alte alla MD è una **4ª** (5 semitoni), si usa il **3° dito** (MS 5–3, MD 3–5);
+- quando la distanza è una **3ª** (3 o 4 semitoni), si usa il **4° dito** (MS 5–4,* MD 4–5).
+
+### Arpeggi di posizione fondamentale — accordi maggiori
+
+**MD** per la maggior parte delle tonalità: 1 – 2 – 3 – 1, terminando con 5.
+Eccezioni nelle tonalità di Sib, Mib, Lab, Do♯/Reb: 2 (4) – 1 – 2 – 4.**
+
+**MS**
+- nelle tonalità di Do, Sol, Fa: 5 – 4 – 2 – 1 *
+- nelle tonalità di Re, La, Mi, Si/Do♭, Fa♯/Solb: 5 – 3 – 2 – 1
+- nelle tonalità di Mib, Lab, Do♯/Reb: 2 – 1 – 4 – 3
+- nella tonalità di Sib: 3 – 2 – 1 – 3
+
+### Arpeggi di posizione fondamentale — accordi minori
+
+**MD** per la maggior parte delle tonalità: 1 – 2 – 3 – 1, terminando con 5.
+Eccezioni nelle tonalità di Fa♯, Do♯, Sol♯/Lab: 2 (4) – 1 – 2 – 4,**
+e in La♯/Sib: 2 – 3 – 1 – 2.
+
+**MS** per la maggior parte delle tonalità: 5 – 4 – 2 – 1. *
+Eccezioni nelle tonalità di Fa♯, Do♯, Sol♯/Lab: 2 – 1 – 4 – 2,
+e in La♯/Sib: 3 – 2 – 1 – 3.
+
+\* Sebbene la diteggiatura della MS sopra indicata sia quella usata dalla maggior parte dei pianisti, alcuni preferiscono 5 – 3 – 2 – 1. La preferenza sembra dipendere dall'ampiezza della mano del pianista tra il 5°, 4° e 3° dito, e dalla maggiore estensione richiesta al 4° dito nel passaggio sul pollice durante l'arpeggio su due ottave.
+
+\*\* La diteggiatura tra parentesi ( ) è opzionale e va usata quando si prosegue verso l'alto o verso il basso per due o più ottave.
+
+---
+
+## 5. Scale cromatiche
+
+La diteggiatura della scala cromatica è molto più semplice di quella delle scale maggiori o minori. Grazie alla posizione elevata della mano richiesta per eseguirla e alla breve distanza da percorrere nel passaggio del pollice, può essere suonata con grande scioltezza e velocità, con difficoltà minime. La prima diteggiatura elencata di seguito è la più diffusa.
+
+1. MD: 1 su tutti i tasti bianchi, eccetto Do (2) e Fa (2). Si può iniziare con 1 su Do, se si preferisce.
+   MS: 1 su tutti i tasti bianchi, eccetto Si (2) e Mi (2). Si può iniziare con 4 su Do, se si preferisce.
+   Entrambe le mani: 3 su tutti i tasti neri.
+
+2. Come sopra, tranne che:
+   MD: 1, 2, 3, 4 si susseguono su Sol, Sol♯, La, La♯ (ascendente).
+   MS: 4, 3, 2, 1 si susseguono su Fa♯, Sol, Sol♯, La (ascendente).
+
+---
+
+**Nota sulla ricostruzione:** tutte le sezioni sono ora state verificate direttamente sulle pagine originali fornite in immagine; non restano punti incerti.
