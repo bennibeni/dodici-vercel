@@ -55,11 +55,11 @@ function TestKeyboard({
   const [flash, setFlash] = useState<{ key: string; kind: Flash }>({ key: '', kind: null });
 
   const rawLength = part === 'harmony' ? t.harmony.length : lesson.notes.length;
-  const endsOnSameDegreeAsStart =
-    part !== 'harmony' &&
-    rawLength > 1 &&
-    degreeOf(lesson.notes[rawLength - 1], t.scale) === degreeOf(lesson.notes[0], t.scale);
-  const sequenceLength = endsOnSameDegreeAsStart ? rawLength - 1 : rawLength;
+  // La sequenza va sempre quizzata per intero: anche quando l'ultima nota
+  // condivide il grado della prima (I grado di partenza e di arrivo per
+  // scale e arpeggi), è comunque un tasto fisicamente diverso (un'ottava
+  // sopra/sotto) e va suonato esplicitamente per completare l'esercizio.
+  const sequenceLength = rawLength;
 
   const expected: Set<string> =
     part === 'harmony'
