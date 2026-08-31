@@ -1,20 +1,22 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { tonalities, type Tonality } from './musicData';
+import { tonalitiesWithAlt, type TonalityWithAlt } from './musicData.alt';
 import { computeMelodicPitches, computeUpDownPitches } from './music';
 import { playMidiNotes, preloadPiano } from './piano';
 
 export type Part = 'scale' | 'arpeggio' | 'harmony';
 export type Hand = 'RH' | 'LH';
 export type Octaves = 1 | 2;
+type AltField = 'scaleRH' | 'scaleLH' | 'arpeggioRH' | 'arpeggioLH';
 
 interface AppState {
   key: number;
-  t: Tonality;
+  t: TonalityWithAlt;
   part: Part;
   hand: Hand;
   dir: 'up' | 'down';
   octaves: Octaves;
+  altIndex: number | null;
   step: number;
   setStep: (s: number) => void;
   safeStep: number;
@@ -38,6 +40,7 @@ interface AppState {
   selectHand: (h: Hand) => void;
   selectDir: (d: 'up' | 'down') => void;
   selectOctaves: (o: Octaves) => void;
+  selectAlt: (i: number | null) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -48,10 +51,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [hand, setHand] = useState<Hand>('RH');
   const [dir, setDir] = useState<'up' | 'down'>('up');
   const [octaves, setOctaves] = useState<Octaves>(2);
+  const [altIndex, setAltIndex] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const t = tonalities[key];
+  const t = tonalitiesWithAlt[key];
 
   const lesson = useMemo(() => {
     if (part === 'harmony') {
@@ -59,8 +63,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       return { notes, fingers: [] as number[], pitches: [] as number[], displayNotes: notes, displayFingers: [] as number[] };
     }
     const notesFull = part === 'scale' ? t.scale : t.arpeggio;
-    const fingersFull =
+    const baseFingersFull =
       part === 'scale' ? (hand === 'RH' ? t.scaleRH : t.scaleLH) : hand === 'RH' ? t.arpeggioRH : t.arpeggioLH;
+    // Se per la tonalità/parte/mano corrente è selezionata una diteggiatura
+    // alternativa (vedi musicData.alt.ts), sostituisce solo il campo
+    // pertinente — le note restano sempre quelle "ufficiali" di t.scale/
+    // t.arpeggio, cambia solo quale dito viene indicato.
+    const altField: AltField =
+      part === 'scale' ? (hand === 'RH' ? 'scaleRH' : 'scaleLH') : hand === 'RH' ? 'arpeggioRH' : 'arpeggioLH';
+    const activeAlt = altIndex !== null ? t.alt?.[altIndex] : undefined;
+    const fingersFull = activeAlt?.[altField] ?? baseFingersFull;
 
     if (part === 'arpeggio' && octaves === 1) {
       // Un'ottava sola: salita e discesa come un'unica sequenza continua
@@ -89,7 +101,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const fingers = ascending ? fingersFull : [...fingersFull].reverse();
     const pitches = computeMelodicPitches(notes, ascending);
     return { notes, fingers, pitches, displayNotes: notesFull, displayFingers: fingersFull };
-  }, [t, part, hand, dir, octaves]);
+  }, [t, part, hand, dir, octaves, altIndex]);
 
   const safeStep = Math.min(step, (part === 'harmony' ? t.harmony.length : lesson.notes.length) - 1);
   const active = part === 'harmony' ? t.harmony[safeStep].notes : [lesson.notes[safeStep]];
@@ -151,16 +163,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setKey(i);
     setStep(0);
     setPlaying(false);
+    setAltIndex(null);
   }, []);
   const selectPart = useCallback((p: Part) => {
     setPart(p);
     setStep(0);
     setPlaying(false);
+    setAltIndex(null);
   }, []);
   const selectHand = useCallback((h: Hand) => {
     setHand(h);
     setStep(0);
     setPlaying(false);
+    setAltIndex(null);
   }, []);
   const selectDir = useCallback((d: 'up' | 'down') => {
     setDir(d);
@@ -172,6 +187,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStep(0);
     setPlaying(false);
   }, []);
+  const selectAlt = useCallback((i: number | null) => {
+    setAltIndex(i);
+    setStep(0);
+    setPlaying(false);
+  }, []);
 
   const value: AppState = {
     key,
@@ -180,6 +200,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     hand,
     dir,
     octaves,
+    altIndex,
     step,
     setStep,
     safeStep,
@@ -197,6 +218,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     selectHand,
     selectDir,
     selectOctaves,
+    selectAlt,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

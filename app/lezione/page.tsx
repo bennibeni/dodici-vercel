@@ -14,6 +14,8 @@ export default function Lezione() {
     selectDir,
     octaves,
     selectOctaves,
+    altIndex,
+    selectAlt,
     speed,
     setSpeed,
     lesson,
@@ -24,6 +26,15 @@ export default function Lezione() {
     setPlaying,
     setStep,
   } = useAppState();
+
+  // Alternative di diteggiatura (da musicData.alt.ts) pertinenti alla
+  // combinazione parte+mano corrente — solo quelle che definiscono
+  // effettivamente il campo giusto (scaleRH/scaleLH/arpeggioRH/arpeggioLH).
+  const altField =
+    part === 'scale' ? (hand === 'RH' ? 'scaleRH' : 'scaleLH') : hand === 'RH' ? 'arpeggioRH' : 'arpeggioLH';
+  const relevantAlts = (t.alt ?? [])
+    .map((a, i) => ({ i, a }))
+    .filter(({ a }) => a[altField] !== undefined);
 
   return (
     <section className="lesson">
@@ -76,6 +87,18 @@ export default function Lezione() {
                 <button className={octaves === 2 ? 'active' : ''} onClick={() => selectOctaves(2)}>
                   2 ottave
                 </button>
+              </div>
+            )}
+            {relevantAlts.length > 0 && (
+              <div className="seg">
+                <button className={altIndex === null ? 'active' : ''} onClick={() => selectAlt(null)}>
+                  Standard
+                </button>
+                {relevantAlts.map(({ i, a }) => (
+                  <button key={i} className={altIndex === i ? 'active' : ''} onClick={() => selectAlt(i)}>
+                    {a.label}
+                  </button>
+                ))}
               </div>
             )}
           </>
