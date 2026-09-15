@@ -6,7 +6,7 @@ import { useAppState } from '../lib/store';
 export default function Home() {
   const { t } = useAppState();
   return (
-    <>
+    <main>
       <section className="heroBanner">
         <Image
           src="/og.png"
@@ -40,6 +40,6 @@ export default function Home() {
           <small>MAGGIORE</small>
         </div>
       </section>
-    </>
+    </main>
   );
 }

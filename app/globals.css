@@ -661,28 +661,24 @@ a {
     display: none;
   }
 }
-.projects-footer {
-  box-sizing: border-box;
-  width: min(680px, 100%);
-  margin: 3rem auto 0;
-  padding: 0.875rem 1.125rem;
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  background: var(--cream);
+footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 38px;
+  padding-top: 17px;
+  border-top: 1px solid #aeb1a9;
+  color: #747a75;
+  font:
+    400 10px DM Mono,
+    monospace;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
 }
 .projects-footer a {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  color: #a28248;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 600;
+  color: #747a75;
   text-decoration: none;
+  transition: color 0.2s;
 }
-.projects-footer a:hover,
-.projects-footer a:focus-visible {
-  color: var(--green);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 4px;
+.projects-footer a:hover {
+  color: #d14b37;
 }
