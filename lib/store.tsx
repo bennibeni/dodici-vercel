@@ -1,7 +1,7 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { tonalitiesWithAlt, type TonalityWithAlt } from './musicData.alt';
-import { computeMelodicPitches, computeUpDownPitches } from './music';
+import { computeMelodicPitches, computeUpDownPitches, harmonyPitches, type ChordInversion } from './music';
 import { playMidiNotes, preloadPiano } from './piano';
 
 export type Part = 'scale' | 'arpeggio' | 'harmony';
@@ -16,12 +16,17 @@ interface AppState {
   hand: Hand;
   dir: 'up' | 'down';
   octaves: Octaves;
+  harmonyVoicings: number[][];
+  inversion: ChordInversion;
+  selectInversion: (i: ChordInversion) => void;
   altIndex: number | null;
   step: number;
   setStep: (s: number) => void;
   safeStep: number;
   playing: boolean;
   speed: number;
+  arpeggiate: boolean;
+  selectArpeggiate: (value: boolean) => void;
   lesson: {
     notes: string[];
     fingers: number[];
@@ -46,6 +51,7 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [inversion, setInversion] = useState<ChordInversion>(0);
   const [key, setKey] = useState(0);
   const [part, setPart] = useState<Part>('scale');
   const [hand, setHand] = useState<Hand>('RH');
@@ -53,9 +59,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [octaves, setOctaves] = useState<Octaves>(2);
   const [altIndex, setAltIndex] = useState<number | null>(null);
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlayingState] = useState(false);
+  const [arpeggiate, setArpeggiate] = useState(false);
+  const preview = useRef<AbortController | null>(null);
+  const setPlaying = useCallback((value: boolean) => {
+    preview.current?.abort();
+    setPlayingState(value);
+  }, []);
+  const selectArpeggiate = useCallback((value: boolean) => {
+    setPlaying(false);
+    setArpeggiate(value);
+  }, [setPlaying]);
+  useEffect(() => () => preview.current?.abort(), []);
   const [speed, setSpeed] = useState(1);
   const t = tonalitiesWithAlt[key];
+  const harmonyVoicings = useMemo(() => harmonyPitches(t.harmony, inversion), [t, inversion]);
 
   const lesson = useMemo(() => {
     if (part === 'harmony') {
@@ -112,13 +130,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPlaying(false);
       setStep(i);
       if (part === 'harmony') {
-        const chordMidis = computeMelodicPitches(t.harmony[i].notes, true);
-        playMidiNotes(chordMidis, { durationMs: 1800, velocity: 0.8 });
+        const chordMidis = harmonyVoicings[i];
+        preview.current = new AbortController();
+        playMidiNotes(chordMidis, { durationMs: arpeggiate ? 800 / speed : 1800, velocity: 0.8,
+          staggerMs: arpeggiate ? 300 / speed : 0, signal: preview.current.signal });
       } else {
         playMidiNotes([lesson.pitches[i]], { durationMs: 1200, velocity: 0.9 });
       }
     },
-    [part, t, lesson],
+    [part, lesson, harmonyVoicings, arpeggiate, speed, setPlaying],
   );
 
   // Warm the sample cache for whatever the current lesson needs, so the
@@ -126,13 +146,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // by a real network fetch + decode round trip.
   useEffect(() => {
     const midis =
-      part === 'harmony' ? t.harmony.flatMap((c) => computeMelodicPitches(c.notes, true)) : lesson.pitches;
+      part === 'harmony' ? harmonyVoicings.flat() : lesson.pitches;
     preloadPiano(midis);
-  }, [t, part, lesson]);
+  }, [part, lesson, harmonyVoicings]);
 
   useEffect(() => {
     if (!playing) return;
     let cancelled = false;
+    const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | null = null;
     (async () => {
       // Aspetta che la nota/accordo corrente sia stato davvero schedulato
@@ -142,58 +163,71 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // più del gap tra due note, facendo partire la nota successiva prima
       // che la precedente abbia iniziato a suonare.
       if (part === 'harmony') {
-        const chordMidis = computeMelodicPitches(t.harmony[step].notes, true);
-        await playMidiNotes(chordMidis, { durationMs: 1800, velocity: 0.8 });
+        const chordMidis = harmonyVoicings[step];
+        await playMidiNotes(chordMidis, { durationMs: arpeggiate ? 800 / speed : 1800, velocity: 0.8,
+          staggerMs: arpeggiate ? 300 / speed : 0, signal: controller.signal });
       } else {
         await playMidiNotes([lesson.pitches[step]], { durationMs: 1200, velocity: 0.9 });
       }
       if (cancelled) return;
       timer = setTimeout(
         () => (step === lesson.notes.length - 1 ? setPlaying(false) : setStep((x) => x + 1)),
-        920 / speed,
+        (part === 'harmony' && arpeggiate ? 1400 : 920) / speed,
       );
     })();
     return () => {
       cancelled = true;
+      controller.abort();
       if (timer) clearTimeout(timer);
     };
-  }, [playing, step, speed, part, t, lesson]);
+  }, [playing, step, speed, part, lesson, harmonyVoicings, arpeggiate, setPlaying]);
+
+  const selectInversion = useCallback((value: ChordInversion) => {
+    setPlaying(false);
+    setInversion(value);
+    setStep(0);
+  }, [setPlaying]);
 
   const selectKey = useCallback((i: number) => {
     setKey(i);
     setStep(0);
     setPlaying(false);
     setAltIndex(null);
-  }, []);
+  }, [setPlaying]);
   const selectPart = useCallback((p: Part) => {
     setPart(p);
     setStep(0);
     setPlaying(false);
     setAltIndex(null);
-  }, []);
+  }, [setPlaying]);
   const selectHand = useCallback((h: Hand) => {
     setHand(h);
-    setStep(0);
+    if (part !== 'harmony') setStep(0);
     setPlaying(false);
     setAltIndex(null);
-  }, []);
+  }, [part, setPlaying]);
   const selectDir = useCallback((d: 'up' | 'down') => {
     setDir(d);
     setStep(0);
     setPlaying(false);
-  }, []);
+  }, [setPlaying]);
   const selectOctaves = useCallback((o: Octaves) => {
     setOctaves(o);
     setStep(0);
     setPlaying(false);
-  }, []);
+  }, [setPlaying]);
   const selectAlt = useCallback((i: number | null) => {
     setAltIndex(i);
     setStep(0);
     setPlaying(false);
-  }, []);
+  }, [setPlaying]);
 
   const value: AppState = {
+    arpeggiate,
+    selectArpeggiate,
+    harmonyVoicings,
+    inversion,
+    selectInversion,
     key,
     t,
     part,

@@ -1,6 +1,7 @@
 'use client';
 import { HandDiagram } from '../../components/HandDiagram';
-import { pretty, prettyChord, sortByPitch } from '../../lib/music';
+import { ChordKeyboard } from '../../components/ChordKeyboard';
+import { pretty, prettyChord, chordFingerings, invertChord, inversionLabels, thumbCrossings, type ChordInversion } from '../../lib/music';
 import { useAppState } from '../../lib/store';
 
 export default function Lezione() {
@@ -10,6 +11,9 @@ export default function Lezione() {
     selectPart,
     hand,
     selectHand,
+    inversion,
+    harmonyVoicings,
+    selectInversion,
     dir,
     selectDir,
     octaves,
@@ -17,6 +21,8 @@ export default function Lezione() {
     altIndex,
     selectAlt,
     speed,
+    arpeggiate,
+    selectArpeggiate,
     setSpeed,
     lesson,
     safeStep,
@@ -26,6 +32,8 @@ export default function Lezione() {
     setPlaying,
     setStep,
   } = useAppState();
+  const chordNotes = invertChord(t.harmony[safeStep]?.notes ?? t.harmony[0].notes, inversion);
+  const crossings = thumbCrossings(lesson.pitches, lesson.fingers, hand);
 
   // Alternative di diteggiatura (da musicData.alt.ts) pertinenti alla
   // combinazione parte+mano corrente — solo quelle che definiscono
@@ -59,16 +67,16 @@ export default function Lezione() {
       </div>
 
       <div className="controls">
-        {part !== 'harmony' && (
-          <>
             <div className="seg">
-              <button className={hand === 'LH' ? 'active' : ''} onClick={() => selectHand('LH')}>
+              <button aria-pressed={hand === 'LH'} className={hand === 'LH' ? 'active' : ''} onClick={() => selectHand('LH')}>
                 Mano sinistra
               </button>
-              <button className={hand === 'RH' ? 'active' : ''} onClick={() => selectHand('RH')}>
+              <button aria-pressed={hand === 'RH'} className={hand === 'RH' ? 'active' : ''} onClick={() => selectHand('RH')}>
                 Mano destra
               </button>
             </div>
+        {part !== 'harmony' && (
+          <>
             {!(part === 'arpeggio' && octaves === 1) && (
               <div className="seg">
                 <button className={dir === 'up' ? 'active' : ''} onClick={() => selectDir('up')}>
@@ -103,12 +111,30 @@ export default function Lezione() {
             )}
           </>
         )}
+        {part === 'harmony' && (
+          <div className="seg inversionControls" role="group" aria-label="Posizione dell'accordo">
+            {inversionLabels.map((label, i) => (
+              <button key={label} className={inversion === i ? 'active' : ''}
+                aria-pressed={inversion === i} onClick={() => selectInversion(i as ChordInversion)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {part === 'harmony' && (
+          <label className="arpeggiateControl">
+            <input type="checkbox" checked={arpeggiate} onChange={(e) => selectArpeggiate(e.target.checked)} />
+            {' '}Arpeggiate
+          </label>
+        )}
         <label>
           Velocità{' '}
           <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>
             <option value=".5">0,5×</option>
             <option value=".75">0,75×</option>
             <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="3">3×</option>
           </select>
         </label>
       </div>
@@ -117,8 +143,16 @@ export default function Lezione() {
         <div className="practice">
           <div className="activeChordNotes">
             <span className="activeChordNotes-label">{prettyChord(t.harmony[safeStep].symbol)}</span>
-            <strong>{sortByPitch(t.harmony[safeStep].notes).map(pretty).join(' · ')}</strong>
+            <strong>{chordNotes.map(pretty).join(' · ')}</strong>
           </div>
+          <ChordKeyboard notes={chordNotes} pitches={harmonyVoicings[safeStep]} octaves={Math.max(3, Math.ceil((Math.max(...harmonyVoicings.flat()) - 60) / 12))} symbol={t.harmony[safeStep].symbol}
+            fingers={chordFingerings[hand][inversion]} />
+          <p className="chordFingeringHint">
+            <a href="https://strumandkey.com/theory/piano-fingering-basics/" target="_blank" rel="noopener noreferrer"
+              className="fingeringLink">Diteggiatura suggerita <span aria-hidden="true">↗</span></a>
+            {' '}· {inversionLabels[inversion]} · Mano {hand === 'RH' ? 'destra' : 'sinistra'} ·
+            {' '}1 pollice · 2 indice · 3 medio · 4 anulare · 5 mignolo
+          </p>
           <div className="chords">
             {t.harmony.map((c, i) => (
               <button className={safeStep === i ? 'active' : ''} onClick={() => choose(i)} key={c.degree}>
@@ -153,7 +187,7 @@ export default function Lezione() {
             <strong>{pretty(lesson.notes[safeStep])}</strong>
             {finger && (
               <div className={'handWrap' + (hand === 'RH' ? ' handWrap-reverse' : '')}>
-                <HandDiagram hand={hand} finger={finger} />
+                <HandDiagram hand={hand} finger={finger} crossing={crossings[safeStep]} />
                 <span>Dito {finger}</span>
               </div>
             )}
@@ -165,7 +199,10 @@ export default function Lezione() {
               return (
                 <button className={si === safeStep ? 'active' : ''} onClick={() => choose(si)} key={n + di}>
                   <small>{di + 1}</small>
-                  {pretty(n)}
+                  <em className={crossings[si] ? 'note-crossing' : undefined}
+                    title={crossings[si] ? 'Incrocio delle dita' : undefined}>
+                    {pretty(n)}
+                  </em>
                   <span>{lesson.displayFingers[di]}</span>
                 </button>
               );

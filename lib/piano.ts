@@ -50,13 +50,15 @@ function primeAudioPipeline() {
  */
 export function playMidiNotes(
   midis: number[],
-  opts: { durationMs?: number; velocity?: number } = {},
+  opts: { durationMs?: number; velocity?: number; staggerMs?: number; signal?: AbortSignal } = {},
 ) {
-  const { durationMs = 1200, velocity = 0.9 } = opts;
+  const { durationMs = 1200, velocity = 0.9, staggerMs = 0, signal } = opts;
   const eng = getEngine();
   return (async () => {
     try {
       await eng.unlock();
+      await eng.preload(midis);
+      if (signal?.aborted) return;
       if (!pipelineWarmed) {
         pipelineWarmed = true;
         primeAudioPipeline();
@@ -67,7 +69,19 @@ export function playMidiNotes(
       const headStart = firstPlaybackScheduled ? 0 : 0.08;
       firstPlaybackScheduled = true;
       const startAt = eng.now() + headStart;
-      await Promise.all(midis.map((m) => eng.playNote(m, { durationMs, velocity, startAt })));
+      const voices: number[] = [];
+      const stop = () => voices.forEach((id) => eng.stopNote(id));
+      signal?.addEventListener('abort', stop, { once: true });
+      await Promise.all(midis.map(async (m, i) => {
+        if (signal?.aborted) return;
+        const id = await eng.playNote(m, { durationMs, velocity, startAt: startAt + i * staggerMs / 1000 });
+        if (id != null) {
+          voices.push(id);
+          if (signal?.aborted) eng.stopNote(id);
+        }
+      }));
+      setTimeout(() => signal?.removeEventListener('abort', stop),
+        durationMs + midis.length * staggerMs + 200);
     } catch {
       // Missing sample or decode failure: fail silently, nothing to recover here.
     }

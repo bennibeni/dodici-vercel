@@ -321,6 +321,64 @@ a {
   position: relative;
   font-weight: 700;
 }
+.chordKeyboardScroll {
+  grid-column: 1 / -1;
+  overflow-x: auto;
+  padding: 14px 20px;
+}
+.chordKeyboard {
+  display: block;
+  width: 100%;
+  min-width: 480px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.chordKey rect {
+  stroke: #666;
+  stroke-width: 1;
+  fill: white;
+}
+.chordKey.chordKeyBlack rect { fill: #222; }
+.chordKey.selected rect { fill: var(--gold); }
+.chordKey text {
+  text-anchor: middle;
+  font-size: 12px;
+  fill: #555;
+}
+.chordKey.selected text { fill: #172e25; font-weight: 700; }
+.chordKey .octaveLabel { font-size: 9px; }
+.chordKey text.chordFinger { font-size: 19px; font-weight: 700; }
+.chordFingeringHint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 20px 20px;
+  font-size: 13px;
+}
+.fingeringLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fingeringLink:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--cream);
+}
+.fingeringLink:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+.inversionControls {
+  flex-wrap: wrap;
+}
 .sequence small {
   position: absolute;
   top: 7px;
@@ -328,6 +386,12 @@ a {
   color: #a38f68;
   font-size: 9px;
   font-family: var(--font-geist-mono), 'Courier New', monospace;
+}
+.sequence button em {
+  font-style: normal;
+}
+.sequence button em.note-crossing {
+  color: #b91c1c;
 }
 .sequence button span {
   position: absolute;
@@ -510,7 +574,7 @@ a {
   border-radius: 10px;
 }
 .activeChordNotes-label {
-  font-size: 13px;
+  font-size: 28px;
   font-weight: 800;
   color: var(--gold);
   white-space: nowrap;

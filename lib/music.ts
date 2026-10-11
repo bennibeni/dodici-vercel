@@ -9,6 +9,42 @@ export const it: Record<string, string> = {
   B: 'Si',
 };
 export const norm = (n: string) => flats[n] ?? n;
+export type ChordInversion = 0 | 1 | 2 | 3;
+export const inversionLabels = ['Fondamentale', '1° rivolto', '2° rivolto', '3° rivolto'] as const;
+// Suggested closed-position seventh-chord fingerings, low to high.
+// Reference: https://www.skoove.com/en/tools/piano-chords/cmaj7
+export const chordFingerings = {
+  RH: [[1, 2, 3, 5], [1, 2, 4, 5], [1, 2, 3, 5], [1, 2, 4, 5]],
+  LH: [[5, 3, 2, 1], [5, 4, 2, 1], [5, 3, 2, 1], [5, 3, 2, 1]],
+} as const;
+export function invertChord(notes: string[], inversion: ChordInversion): string[] {
+  return [...notes.slice(inversion), ...notes.slice(0, inversion)];
+}
+/** Preserve the root-position register: each inverted bass moves up one octave. */
+export function chordPitches(notes: string[], inversion: ChordInversion): number[] {
+  const root = computeMelodicPitches(notes, true);
+  return [...root.slice(inversion), ...root.slice(0, inversion).map((pitch) => pitch + 12)];
+}
+/** Anchor chord roots to the ascending scale instead of restarting at C4 for each chord. */
+export function harmonyPitches(chords: { notes: string[] }[], inversion: ChordInversion): number[][] {
+  const roots = computeMelodicPitches(chords.map((chord) => chord.notes[0]), true);
+  return chords.map((chord, i) => {
+    const shift = roots[i] - (60 + semitoneOf(chord.notes[0]));
+    return chordPitches(chord.notes, inversion).map((pitch) => pitch + shift);
+  });
+}
+/** Flags the arrival of a thumb crossing in playback order, including changes of direction. */
+export function thumbCrossings(pitches: number[], fingers: number[], hand: 'RH' | 'LH'): boolean[] {
+  return pitches.map((pitch, i) => {
+    if (i === 0 || pitch === pitches[i - 1]) return false;
+    const previous = fingers[i - 1];
+    const current = fingers[i];
+    const thumbUnder = (pitch > pitches[i - 1]) === (hand === 'RH');
+    return thumbUnder
+      ? current === 1 && previous > 1
+      : previous === 1 && current > 1;
+  });
+}
 const SEMITONES: Record<string, number> = {
   C: 0,
   'C#': 1,
