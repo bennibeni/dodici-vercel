@@ -9,6 +9,8 @@ export type Tonality = {
   scaleRH: number[];
   scaleLH: number[];
   arpeggio: string[];
+  arpeggioOneRH?: number[];
+  arpeggioOneLH?: number[];
   arpeggioRH: number[];
   arpeggioLH: number[];
   harmony: Chord[];

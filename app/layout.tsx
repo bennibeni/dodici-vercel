@@ -17,17 +17,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: 'Dodici — Atlante delle tonalità',
-  description: 'Scala, arpeggio e campo armonico delle dodici tonalità maggiori.',
+  description: 'Scala, arpeggio e campo armonico delle dodici tonalità maggiori e minori naturali.',
   icons: { icon: '/favicon.svg' },
   openGraph: {
     title: 'Dodici — Atlante delle tonalità',
-    description: 'Scala, arpeggio e campo armonico delle dodici tonalità maggiori.',
+    description: 'Scala, arpeggio e campo armonico delle dodici tonalità maggiori e minori naturali.',
     images: [
       {
         url: '/og.png',
         width: 1733,
         height: 909,
-        alt: 'Dodici, atlante interattivo delle tonalità maggiori',
+        alt: 'Dodici, atlante interattivo delle tonalità maggiori e minori naturali',
       },
     ],
   },

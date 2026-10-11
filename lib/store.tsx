@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { minorTonalities } from './musicData.minor';
 import { tonalitiesWithAlt, type TonalityWithAlt } from './musicData.alt';
 import { computeMelodicPitches, computeUpDownPitches, harmonyPitches, type ChordInversion } from './music';
 import { playMidiNotes, preloadPiano } from './piano';
@@ -9,7 +10,12 @@ export type Hand = 'RH' | 'LH';
 export type Octaves = 1 | 2;
 type AltField = 'scaleRH' | 'scaleLH' | 'arpeggioRH' | 'arpeggioLH';
 
+export type Mode = 'major' | 'naturalMinor';
+
 interface AppState {
+  mode: Mode;
+  selectMode: (mode: Mode) => void;
+  availableTonalities: TonalityWithAlt[];
   key: number;
   t: TonalityWithAlt;
   part: Part;
@@ -51,6 +57,7 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<Mode>('major');
   const [inversion, setInversion] = useState<ChordInversion>(0);
   const [key, setKey] = useState(0);
   const [part, setPart] = useState<Part>('scale');
@@ -72,7 +79,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [setPlaying]);
   useEffect(() => () => preview.current?.abort(), []);
   const [speed, setSpeed] = useState(1);
-  const t = tonalitiesWithAlt[key];
+  const availableTonalities: TonalityWithAlt[] = mode === 'major' ? tonalitiesWithAlt : minorTonalities;
+  const t = availableTonalities[key];
   const harmonyVoicings = useMemo(() => harmonyPitches(t.harmony, inversion), [t, inversion]);
 
   const lesson = useMemo(() => {
@@ -105,7 +113,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // eccezione dedicata invece che dedotta per riflesso.
       const oneOctaveLen = 4;
       const upNotes = notesFull.slice(0, oneOctaveLen);
-      const upFingers = fingersFull.slice(0, oneOctaveLen);
+      const upFingers = (hand === 'RH' ? t.arpeggioOneRH : t.arpeggioOneLH) ?? fingersFull.slice(0, oneOctaveLen);
       const downNotes = [...upNotes].reverse().slice(1);
       const downFingers = [...upFingers].reverse().slice(1);
       const notesRaw = [...upNotes, ...downNotes];
@@ -188,6 +196,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStep(0);
   }, [setPlaying]);
 
+  const selectMode = useCallback((value: Mode) => {
+    setPlaying(false);
+    setMode(value);
+    setStep(0);
+    setAltIndex(null);
+  }, [setPlaying]);
+
   const selectKey = useCallback((i: number) => {
     setKey(i);
     setStep(0);
@@ -223,6 +238,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [setPlaying]);
 
   const value: AppState = {
+    mode,
+    selectMode,
+    availableTonalities,
     arpeggiate,
     selectArpeggiate,
     harmonyVoicings,

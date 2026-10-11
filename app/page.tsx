@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useAppState } from '../lib/store';
 
 export default function Home() {
-  const { t } = useAppState();
+  const { t, mode } = useAppState();
   return (
     <main>
       <section className="heroBanner">
         <Image
           src="/og.png"
-          alt="Dodici — Atlante interattivo delle tonalità maggiori"
+          alt="Dodici — Atlante interattivo delle tonalità maggiori e minori naturali"
           width={1731}
           height={909}
           priority
@@ -20,7 +20,7 @@ export default function Home() {
       <section className="hero">
         <div>
           <p className="eyebrow">
-            ATLANTE INTERATTIVO · TONALITÀ {t.id}/12 · {t.short} MAGGIORE
+            ATLANTE INTERATTIVO · TONALITÀ {t.id}/12 · {t.name.toUpperCase()}
           </p>
           <p className="intro">
             Scala, arpeggio e campo armonico. Segui le dita lentamente, ascolta ogni passaggio e poi
@@ -37,7 +37,7 @@ export default function Home() {
         </div>
         <div className="orbit">
           <span>{t.short}</span>
-          <small>MAGGIORE</small>
+          <small>{mode === 'major' ? 'MAGGIORE' : 'MINORE NATURALE'}</small>
         </div>
       </section>
     </main>

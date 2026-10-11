@@ -27,7 +27,7 @@ export default function Tastiera() {
       {/* Keying on tonality/part/hand remounts this fresh on change, resetting
           the test naturally instead of syncing it via an effect. */}
       <TestKeyboard
-        key={`${t.id}-${part}-${hand}`}
+        key={`${t.name}-${part}-${hand}`}
         t={t}
         part={part}
         hand={hand}
